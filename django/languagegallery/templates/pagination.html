@@ -1,0 +1,12 @@
+{% load i18n %}
+{% if page.has_other_pages %}
+  <nav aria-label="{% translate 'Gallery pages' %}">
+    {% if page.has_previous %}
+      <a rel="prev" href="{% querystring page=page.previous_page_number %}">{% translate "Previous" %}</a>
+    {% endif %}
+    {% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}
+    {% if page.has_next %}
+      <a rel="next" href="{% querystring page=page.next_page_number %}">{% translate "Next" %}</a>
+    {% endif %}
+  </nav>
+{% endif %}

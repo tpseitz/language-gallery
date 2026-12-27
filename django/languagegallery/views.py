@@ -6,6 +6,7 @@ from django.template import loader
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.core.cache import caches
+from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import (HttpResponse, FileResponse, JsonResponse,
     HttpResponseRedirect, HttpResponseNotFound, HttpResponseForbidden)
@@ -58,14 +59,19 @@ def file_gallery(request):
     return JsonResponse(
         { 'items': list(map(_serialize_file_object, _list_files(request))) })
 
+  display = request.GET.get('display')
+  files = _list_files(request).order_by('basename', 'pk')
+  if display == 'list':
+    files = files.select_related('mimetype').prefetch_related('tags')
+  page = Paginator(files, 24).get_page(request.GET.get('page'))
+
   context = {
     'upload_form':  forms.UploadForm(),
-    'file_list':    _list_files(request),
+    'file_list':    page,
     'thumb_width':  settings.THUMBNAIL_WIDTH,
     'thumb_height': settings.THUMBNAIL_HEIGHT,
   }
 
-  display = request.GET.get('display')
   if display == 'list':
     template = loader.get_template('list.html')
   else:

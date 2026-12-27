@@ -14,6 +14,8 @@
     {% endfor %}
   </div>
 
+  {% include "pagination.html" with page=file_list %}
+
   {% if user.is_authenticated %}
     <div id="upload-form">
       <form action="{% url 'languagegallery:list_upload' %}"
